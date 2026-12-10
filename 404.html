@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost at sea · QuantShips</title><link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Black Ops One";src:url(fonts/black-ops-one.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-800.woff2) format("woff2")}
+body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;color:#f4fbff;font:800 18px/1.5 Nunito,system-ui,sans-serif;background:radial-gradient(120% 60% at 50% -10%,#1aa3c8 0%,#0b5b80 35%,#05263a 75%)}
+h1{font:400 clamp(40px,9vw,84px)/1 "Black Ops One",Impact,sans-serif;margin:0 0 10px}
+p{color:#a8d4e6;margin:0 0 26px}
+a{display:inline-block;padding:14px 28px;border-radius:14px;background:#ffc93c;color:#3a2500;text-decoration:none;box-shadow:0 5px 0 #c98a00;font-weight:800}
+</style></head><body><main>
+<h1>ψ DODGED</h1><p>This page jumped to its other spot. It isn't here.</p>
+<a id="home" href="./">Back to QuantShips</a></main>
+<script>
+// On GitHub Pages project sites the game lives under /repo-name/, so point "home" there.
+var seg=location.pathname.split('/')[1];if(location.hostname.endsWith('github.io')&&seg){document.getElementById('home').href='/'+seg+'/'}else{document.getElementById('home').href='/'}
+</script></body></html>
