@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantShips: quantum Battleship in your browser</title>
+<meta name="description" content="Battleship, but every ship is in two places at once. Your shot decides which one is real. Free to play in your browser, no download, no sign-up.">
+<meta name="theme-color" content="#05263a">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quantships.fun/">
+<link rel="canonical" href="https://quantships.fun/">
+<meta property="og:title" content="QuantShips: quantum Battleship">
+<meta property="og:description" content="Every ship hides in two places. Your shot decides which one is real. Free in your browser.">
+<meta property="og:image" content="https://quantships.fun/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QuantShips: quantum Battleship">
+<meta name="twitter:description" content="Every ship hides in two places. Your shot decides which one is real. Free in your browser.">
+<meta name="twitter:image" content="https://quantships.fun/og.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/black-ops-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Black Ops One";src:url(fonts/black-ops-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-800.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-900.woff2) format("woff2");font-display:swap}
+</style>
+<style>
+/* VOICE: loud, cheerful arcade naval game — punchy words, big feedback, never confusing.
+   IDEA: a navy war-room console: stencilled labels, chunky buttons, glowing sonar sea.
+   PICTURE: the two sea grids in framed consoles, ships as rounded hulls, ghost-ships shimmering.
+   COLOUR and TYPE: bright ocean blues, gold for action, coral for hits, violet for quantum; Black Ops One + Nunito.
+   LAYOUT: logo bar, HUD, boards (enemy bigger), quantum explainer with demos, legend, how-to cards. */
+:root{color-scheme:dark;--deep:#05263a;--sea:#0a4a68;--tile:#11708f;--tileH:#1a8fb3;--ink:#f4fbff;--mute:#a8d4e6;--gold:#ffc93c;--goldD:#c98a00;--coral:#ff4d4d;--violet:#b08cff;--mint:#4ef0b0;--line:rgba(168,212,230,.22)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;font-weight:600;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(120% 60% at 50% -10%,#1aa3c8 0%,#0b5b80 35%,var(--deep) 75%) fixed,var(--deep)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 20 Q15 8 30 20 T60 20 T90 20 T120 20' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}
+h1,h2,h3,.stencil{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.05;letter-spacing:.02em}
+.band{padding:clamp(14px,2.6vw,32px) max(4vw,14px);max-width:1240px;margin:0 auto;position:relative}
+button,input{font:inherit;color:inherit}
+.btn{min-height:50px;padding:0 22px;border-radius:14px;border:0;cursor:pointer;font-weight:900;font-size:17px;background:#1c6f92;box-shadow:0 5px 0 #0b3d55;transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0b3d55}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.btn.go{background:var(--gold);color:#3a2500;box-shadow:0 5px 0 var(--goldD);font-family:"Black Ops One",sans-serif;font-weight:400;font-size:20px;letter-spacing:.04em}
+.btn.go:active{box-shadow:0 1px 0 var(--goldD)}
+.btn.vi{background:var(--violet);color:#24104f;box-shadow:0 5px 0 #6c4bd1}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:4px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:14px}
+.logo svg{width:clamp(56px,8vw,78px);height:auto;flex:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.logo h1{font-size:clamp(34px,6vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.logo h1 span{color:var(--gold)}
+.logo p{margin:2px 0 0;color:var(--mute);font-size:clamp(14px,1.8vw,17px)}
+.topb{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;display:inline-flex;align-items:center;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.15);cursor:pointer;font-weight:800;padding:0 14px;text-decoration:none;color:var(--ink)}
+.chip.q{border-color:var(--violet);color:#e1d6ff}
+</style>
+<div class="band top">
+  <div class="logo">
+    <svg viewBox="0 0 80 60" aria-hidden="true">
+      <g opacity=".55" transform="translate(10 -8)"><path d="M8 40h56l-8 10H16z" fill="none" stroke="#b08cff" stroke-width="2.5" stroke-dasharray="4 3"/><rect x="30" y="30" width="14" height="10" fill="none" stroke="#b08cff" stroke-width="2.5" stroke-dasharray="4 3"/></g>
+      <path d="M4 44h58l-9 11H13z" fill="#ffc93c"/><path d="M4 44h58l-2 3H6z" fill="#fff" opacity=".5"/>
+      <rect x="24" y="33" width="16" height="11" rx="2" fill="#ffc93c"/><rect x="40" y="37" width="12" height="4" fill="#ffc93c"/>
+      <path d="M0 57q10-5 20 0t20 0 20 0 20 0" fill="none" stroke="#a8d4e6" stroke-width="2.5"/>
+    </svg>
+    <div><h1>QUANT<span>SHIPS</span></h1><p>Every ship hides in two places. Your shot decides which one is real.</p></div>
+  </div>
+  <div class="topb"><a class="chip q" href="#quantum">What's quantum?</a><a class="chip" href="https://x.com/QuantShipsGame" target="_blank" rel="noopener" aria-label="Follow QuantShips on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-right:8px;flex:none"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow</a><button class="chip" id="mute" aria-pressed="false">Sound on</button></div>
+</div>
+
+<style>
+.hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 20px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:2px solid var(--line);border-radius:22px;padding:14px 16px 14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(max-width:860px){.hud{grid-template-columns:minmax(0,1fr)}}
+#turn{font-family:"Black Ops One",sans-serif;font-size:clamp(22px,3.2vw,32px);line-height:1;padding:10px 18px;border-radius:14px;background:rgba(0,0,0,.25);white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis}
+#turn.you{color:var(--mint);box-shadow:inset 0 0 0 2px var(--mint);animation:pulse 1.6s ease-in-out infinite}
+#turn.sonar{color:var(--violet);box-shadow:inset 0 0 0 2px var(--violet)}
+#turn.ai{color:var(--coral);box-shadow:inset 0 0 0 2px rgba(255,77,77,.6)}
+#turn.win{color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}#turn.lose{color:var(--coral)}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px var(--mint),0 0 22px rgba(78,240,176,.35)}}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:rgba(0,0,0,.2);border-radius:12px;padding:6px 14px;min-width:84px}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.tool{min-height:50px;padding:0 18px;border-radius:14px;border:0;cursor:pointer;font-weight:900;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px var(--line);text-align:left;line-height:1.1}
+.tool small{display:block;font-weight:700;font-size:12px;color:var(--mute)}
+.tool[aria-pressed=true]{background:var(--mint);color:#053b2a;box-shadow:0 5px 0 #1a9e6c}
+.tool[aria-pressed=true] small{color:#0d5c40}
+.tool.sn[aria-pressed=true]{background:var(--violet);color:#24104f;box-shadow:0 5px 0 #6c4bd1}.tool.sn[aria-pressed=true] small{color:#3d2580}
+.tool:disabled{opacity:.35;cursor:default}
+.ticker{margin-top:12px;display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;border-radius:14px;background:rgba(0,0,0,.22);font-size:clamp(16px,1.9vw,18px);font-weight:700}
+.ticker i{width:12px;height:12px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 12px var(--gold)}
+.ticker.tk-hit i{background:var(--coral);box-shadow:0 0 12px var(--coral)}.ticker.tk-q i{background:var(--violet);box-shadow:0 0 12px var(--violet)}
+</style>
+<div class="band" style="padding-top:6px;padding-bottom:6px">
+  <div class="hud">
+    <div id="turn" aria-live="polite"></div>
+    <div class="stats" id="stats"></div>
+    <div class="ctl" id="ctl"></div>
+  </div>
+  <div class="ticker" id="ticker"><i></i><span id="msg"></span></div>
+</div>
+
+<style>
+.boards{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(14px,2.5vw,30px);align-items:start}
+@media(max-width:820px){.boards{grid-template-columns:minmax(0,1fr)}}
+.con{border-radius:24px;padding:16px;background:linear-gradient(180deg,#0d5677,#073450);border:3px solid #1b7aa0;box-shadow:0 14px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.12);transition:border-color .3s,box-shadow .3s}
+.con.active{border-color:var(--mint);box-shadow:0 14px 0 rgba(0,0,0,.22),0 0 0 6px rgba(78,240,176,.15)}
+.con.sonar{border-color:var(--violet);box-shadow:0 14px 0 rgba(0,0,0,.22),0 0 0 6px rgba(176,140,255,.2)}
+.con header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.con h2{font-size:clamp(20px,2.4vw,26px)}
+.con header span{color:var(--mute);font-size:14px}
+.wrap{position:relative}
+.grid{display:grid;grid-template-columns:18px repeat(8,minmax(0,1fr));gap:3px;padding:8px;border-radius:14px;background:rgba(0,0,0,.25)}
+.grid[hidden]{display:none}
+.lab{display:grid;place-items:center;font-size:12px;color:var(--mute);font-weight:800}
+.cell{aspect-ratio:1;background:linear-gradient(160deg,var(--tileH),var(--tile));border:0;border-radius:7px;position:relative;padding:0;display:grid;place-items:center;font-size:clamp(15px,2.6vw,24px);font-weight:900;line-height:1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+button.cell{cursor:crosshair;transition:transform .1s,filter .1s}
+button.cell:hover{transform:scale(1.08);filter:brightness(1.3);z-index:2}
+.locked button.cell{cursor:default}.locked button.cell:hover{transform:none;filter:none}
+.ship{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 50%),var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
+.maybe{background:color-mix(in srgb,var(--c) 38%,var(--tile));animation:ghost 2.4s ease-in-out infinite}
+.maybe::after{content:"?";color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);opacity:.9}
+@keyframes ghost{50%{background:color-mix(in srgb,var(--c) 18%,var(--tile))}}
+.h.a{border-radius:45% 7px 7px 45%}.h.z{border-radius:7px 45% 45% 7px}.v.a{border-radius:45% 45% 7px 7px}.v.z{border-radius:7px 7px 45% 45%}
+.miss{background:#0b5470}.miss::after{content:"";width:46%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
+.psi{background:linear-gradient(160deg,#5b3fb0,#3a2785)}.psi::after{content:"ψ";color:#e6dcff;text-shadow:0 0 10px var(--violet)}
+.hit{background:radial-gradient(circle,#ffe08a 0 18%,#ff7a3c 45%,#d42a2a 85%)!important}.hit::after{content:"✕";color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sunk{background:radial-gradient(circle,#7a2a20,#3d120d)!important;animation:none}.sunk::after{color:#ff8a6a}
+.pend{background:var(--gold)!important;animation:blink .5s infinite alternate}
+@keyframes blink{to{filter:brightness(.6)}}
+.ping{position:absolute;inset:2px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#24104f;font-size:.9em;z-index:1;box-shadow:0 0 0 3px rgba(176,140,255,.35)}
+.aim{outline:3px solid var(--violet);outline-offset:-3px;filter:brightness(1.25)}
+.new{animation:boom .6s ease-out}
+@keyframes boom{0%{transform:scale(1.35);box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{transform:scale(1);box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;z-index:5;font-family:"Black Ops One",sans-serif;font-size:clamp(40px,7vw,72px);white-space:nowrap;text-shadow:0 5px 0 rgba(0,0,0,.4),0 0 30px currentColor}
+.toast.show{animation:pop 1.15s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1) rotate(-4deg)}}
+.fleet{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.fleet li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;font-size:15px}
+.fleet li.dead .nm{text-decoration:line-through;opacity:.55}
+.fleet em{font-style:normal;color:var(--violet);font-size:13px;white-space:nowrap}
+.segs{display:flex;gap:3px}.segs i{width:16px;height:14px;border-radius:4px;background:var(--c)}.segs i.x{background:var(--coral)}
+.pill{font-size:12px;font-weight:900;padding:3px 10px;border-radius:99px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;background:rgba(255,255,255,.12)}
+.pill.q{background:rgba(176,140,255,.25);color:#e1d6ff}.pill.sunk{background:rgba(255,77,77,.25);color:#ffb3a8}
+/* start menu */
+.menu{border-radius:14px;background:rgba(0,0,0,.25);padding:clamp(16px,3vw,26px);display:grid;gap:14px;text-align:center}
+.menu[hidden]{display:none}
+.menu .stencil{font-size:clamp(24px,3.4vw,34px);color:var(--gold)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left}
+@media(max-width:520px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mode{border-radius:16px;padding:14px;background:rgba(255,255,255,.06);border:2px solid var(--line);display:grid;gap:10px;align-content:start}
+.mode h3{font-size:19px}.mode p{margin:0;color:var(--mute);font-size:15px}
+.mode .btn{width:100%}
+.field{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.field input{min-height:46px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);padding:0 12px;font-size:16px;font-weight:800;color:var(--ink)}
+.net{font-size:14px;color:var(--mute)}.net b{color:var(--mint)}
+.wait{display:grid;gap:12px;justify-items:center;padding:10px 0}
+.radar{width:90px;height:90px;border-radius:50%;border:3px solid var(--mint);position:relative;overflow:hidden;background:radial-gradient(circle,rgba(78,240,176,.15),transparent 70%)}
+.radar::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(78,240,176,.6),transparent 25%);animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+</style>
+<main class="band boards" style="padding-top:12px">
+  <section class="con" id="eCon">
+    <header><h2 id="eTitle">ENEMY WATERS</h2><span id="eHint">Click a square to fire</span></header>
+    <div class="wrap">
+      <div class="menu" id="menu"></div>
+      <div class="grid" id="eGrid"></div>
+      <div class="toast" id="eToast"></div>
+    </div>
+    <ul class="fleet" id="eFleet"></ul>
+  </section>
+  <section class="con">
+    <header><h2>YOUR FLEET</h2><span>“?” = a spot your ship might be</span></header>
+    <div class="wrap"><div class="grid" id="pGrid"></div><div class="toast" id="pToast"></div></div>
+    <ul class="fleet" id="pFleet"></ul>
+  </section>
+</main>
+
+<style>
+.qx{padding-top:clamp(40px,6vw,72px)}
+.qx>h2{font-size:clamp(30px,4.6vw,48px);text-align:center}
+.qx>h2 span{color:var(--violet)}
+.qx>p.lede{text-align:center;color:var(--mute);max-width:60ch;margin:12px auto 28px;font-size:18px}
+.idea{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center;border-radius:26px;padding:clamp(18px,3vw,30px);background:linear-gradient(135deg,rgba(176,140,255,.16),rgba(255,255,255,.03));border:2px solid rgba(176,140,255,.35);margin-bottom:18px}
+@media(max-width:820px){.idea{grid-template-columns:minmax(0,1fr)}}
+.idea .tag{display:inline-block;font-size:13px;font-weight:900;color:#24104f;background:var(--violet);border-radius:99px;padding:2px 12px;margin-bottom:8px}
+.idea h3{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+.idea p{margin:0 0 10px;color:#d8ecf5}
+.idea .real{font-size:15px;color:var(--mute);border-left:3px solid var(--violet);padding-left:12px;margin:0}
+.idea .real b{color:var(--ink)}
+.lab2{border-radius:18px;background:rgba(0,0,0,.28);padding:16px;display:grid;gap:12px}
+.lab2 .lbl{font-size:14px;color:var(--mute);font-weight:800;display:flex;justify-content:space-between}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.strip .cell{font-size:clamp(14px,2.2vw,20px)}
+.flash{animation:boom .6s ease-out}
+.lab2 .row{display:flex;flex-wrap:wrap;gap:8px}
+.lab2 .out{min-height:48px;font-weight:800;color:var(--ink)}
+.tally{display:flex;gap:8px}.tally span{background:rgba(255,255,255,.08);border-radius:10px;padding:4px 12px;font-size:14px}
+.bends{border-radius:20px;padding:18px 22px;background:rgba(0,0,0,.2);color:var(--mute)}
+.bends h3{color:var(--ink);font-size:20px;margin-bottom:6px}
+.bends ul{margin:0;padding-left:20px;display:grid;gap:4px}
+</style>
+<section class="band qx" id="quantum">
+  <h2>WHAT MAKES IT <span>QUANTUM?</span></h2>
+  <p class="lede">QuantShips turns three real ideas from quantum physics into game rules. Try each one below: press the buttons and watch what happens.</p>
+
+  <div class="idea">
+    <div>
+      <span class="tag">Idea 1 + 2</span>
+      <h3>Superposition &amp; measurement</h3>
+      <p><b>In the game:</b> every ship starts in two possible spots at once. It isn't secretly in one of them. Both are possible until something checks. When a shot or sonar lands on one of those spots, the ship is forced to pick, 50/50, and then it stays there.</p>
+      <p class="real"><b>In real physics:</b> tiny things like electrons and photons don't have one definite position until they're measured. They exist as a mix of possibilities, and measuring them makes that mix "collapse" into one answer. Physicists describe the mix with a wavefunction, written ψ, which is why a dodged shot shows ψ.</p>
+    </div>
+    <div class="lab2">
+      <div class="lbl"><span>Scout: superposed</span><span id="d1state">2 possible spots</span></div>
+      <div class="strip" id="d1"></div>
+      <div class="row"><button class="btn vi" data-q="m1">Measure it!</button><button class="btn" data-q="r1">Reset</button></div>
+      <div class="out" id="d1out">Two dim “?” ships: the Scout is in both spots right now.</div>
+      <div class="tally"><span>Left: <b id="tL">0</b></span><span>Right: <b id="tR">0</b></span></div>
+    </div>
+  </div>
+
+  <div class="idea">
+    <div>
+      <span class="tag">Idea 3</span>
+      <h3>Entanglement</h3>
+      <p><b>In the game:</b> the Cruiser and Frigate are linked. Measure either one and the other settles at the very same moment, always on the opposite side, even though nobody touched it. One lucky shot can lock two enemy ships in place.</p>
+      <p class="real"><b>In real physics:</b> two particles can be entangled so their measurement results are connected, however far apart they are. Einstein called it “spooky action at a distance”. It's used today in quantum computers and ultra-secure communication.</p>
+    </div>
+    <div class="lab2">
+      <div class="lbl"><span>Cruiser</span><span id="d2a">2 possible spots</span></div>
+      <div class="strip" id="d2c"></div>
+      <div class="lbl"><span>Frigate (linked)</span><span id="d2b">2 possible spots</span></div>
+      <div class="strip" id="d2f"></div>
+      <div class="row"><button class="btn vi" data-q="mc">Measure Cruiser</button><button class="btn vi" data-q="mf">Measure Frigate</button><button class="btn" data-q="r2">Reset</button></div>
+      <div class="out" id="d2out">Measure just one ship and watch the other.</div>
+    </div>
+  </div>
+
+  <div class="bends">
+    <h3>Where the game bends the rules</h3>
+    <ul>
+      <li>Real quantum objects can have huge numbers of possibilities, not just two.</li>
+      <li>Real possibilities can interfere like waves, cancelling out or adding up. That's what gives quantum computers their power, and the game skips it.</li>
+      <li>Real entanglement can't be used to send messages faster than light. The game's link is a simple stand-in.</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:12px 26px;justify-content:center;padding-top:30px}
+.legend div{display:flex;align-items:center;gap:10px;font-size:15px}
+.legend .cell{width:36px;font-size:17px;flex:none;animation:none}
+.legend span:last-child{color:var(--mute)}.legend b{color:var(--ink)}
+.how h2{font-size:clamp(28px,4vw,40px);text-align:center;margin-bottom:22px}
+.how h2 span{color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.card{border-radius:20px;padding:18px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:2px solid var(--line)}
+.card h3{font-size:21px;margin-bottom:6px;color:var(--gold)}
+.card p{margin:0;color:var(--mute);font-weight:600}
+details{margin-top:22px;border-radius:16px;background:rgba(0,0,0,.2);padding:4px 18px}
+summary{cursor:pointer;font-weight:900;min-height:48px;display:flex;align-items:center}
+.log{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px}.log li{color:var(--mute);font-size:15px}
+footer{text-align:center;color:var(--mute);font-size:14px;padding-bottom:40px}
+</style>
+<section class="band legend" aria-label="What the squares mean">
+  <div><span class="cell hit"></span><span><b>Hit</b></span></div>
+  <div><span class="cell miss"></span><span><b>Splash</b> · empty water</span></div>
+  <div><span class="cell psi"></span><span><b>Dodged</b> · ship jumped to its other spot</span></div>
+  <div><span class="cell"><b class="ping">2</b></span><span><b>Sonar</b> · ship pieces nearby</span></div>
+  <div><span class="cell maybe h a" style="--c:#ffc93c"></span><span><b>Maybe-ship</b> · your board</span></div>
+</section>
+
+<section class="band how">
+  <h2>HOW TO <span>PLAY</span></h2>
+  <div class="cards">
+    <div class="card"><h3>1. Pick a mode</h3><p>Battle the computer, or hit Quick match to get paired with an opponent.</p></div>
+    <div class="card"><h3>2. Fire</h3><p>Click a square in enemy waters. Hit, splash, or DODGED when a ship jumps to its other spot.</p></div>
+    <div class="card"><h3>3. Use sonar</h3><p>Twice a game, scan a 3×3 area instead. It counts the ship pieces there and forces ships to settle.</p></div>
+    <div class="card"><h3>4. Sink them all</h3><p>Sink all four enemy ships before they sink yours. You take turns, one shot each.</p></div>
+  </div>
+  <details><summary>Battle log</summary><ul class="log" id="log"></ul></details>
+</section>
+<footer class="band">Sink all four enemy ships before they sink yours.<br><a href="https://x.com/QuantShipsGame" target="_blank" rel="noopener" style="color:#f4fbff;display:inline-flex;align-items:center;min-height:44px;font-weight:800"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-right:8px;flex:none"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @QuantShipsGame on X</a><br><span style="opacity:.8">Free to play · No ads · No tracking · Works offline once loaded</span></footer>
+
+<script>
+{
+const N=8,L='ABCDEFGH',SPEC=[{n:'Carrier',l:4},{n:'Cruiser',l:3},{n:'Frigate',l:3},{n:'Scout',l:2}],ENT=[1,2];
+const COL=['#ffc93c','#ff8fab','#4ef0b0','#ff9f43'];
+const nm=c=>L[c%N]+(Math.floor(c/N)+1);
+const rnd=n=>Math.floor(Math.random()*n);
+const $=id=>document.getElementById(id);
+const cleanName=s=>String(s||'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,12);
+
+let AC=null,muted=false;
+function sfx(k){
+  if(muted)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const p={fire:['square',520,140,.05,.12],hit:['sawtooth',180,40,.22,.45],sunk:['sawtooth',240,28,.28,.9],miss:['sine',700,180,.12,.3],q:['triangle',320,1400,.12,.5],ping:['sine',1250,1200,.14,.7],win:['triangle',440,1320,.15,.9],lose:['sawtooth',300,60,.18,1]}[k];
+    const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type=p[0];o.frequency.setValueAtTime(p[1],t);o.frequency.exponentialRampToValueAtTime(p[2],t+p[4]);
+    g.gain.setValueAtTime(p[3],t);g.gain.exponentialRampToValueAtTime(.001,t+p[4]);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+p[4]+.05);
+  }catch(e){}
+}
+function toast(id,text,color){const t=$(id);t.textContent=text;t.style.color=color;t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
+
+/* ---------- quantum engine ---------- */
+function place(len,used){
+  for(let t=0;t<400;t++){
+    const h=Math.random()<.5,r=rnd(h?N:N-len+1),c=rnd(h?N-len+1:N),cells=[];
+    for(let i=0;i<len;i++)cells.push(h?r*N+c+i:(r+i)*N+c);
+    if(cells.every(x=>!used.has(x))){cells.forEach(x=>used.add(x));return cells}
+  }
+  return null;
+}
+function makeFleet(){
+  for(;;){
+    const used=new Set(),ships=[];let ok=true;
+    for(const s of SPEC){const a=place(s.l,used),b=a&&place(s.l,used);if(!b){ok=false;break}
+      ships.push({n:s.n,l:s.l,opts:[a,b],real:null,hits:new Set(),sunk:false})}
+    if(!ok)continue;
+    const own={};ships.forEach((s,i)=>s.opts.forEach((o,j)=>o.forEach(c=>own[c]={s:i,o:j})));
+    return{ships,own,shots:{},sonar:{}};
+  }
+}
+function collapse(B,i,ch){
+  const s=B.ships[i];if(s.real!==null)return[];
+  s.real=ch;const out=[i];
+  if(ENT.includes(i)){const j=ENT[0]===i?ENT[1]:ENT[0];if(B.ships[j].real===null){B.ships[j].real=1-ch;out.push(j)}}
+  return out;
+}
+function fire(B,c){
+  const w=B.own[c];let col=[];
+  if(w&&B.ships[w.s].real===null)col=collapse(B,w.s,rnd(2));
+  const hit=!!w&&B.ships[w.s].real===w.o;let sunk=null;
+  if(hit){const s=B.ships[w.s];s.hits.add(c);if(s.hits.size===s.l){s.sunk=true;sunk=s}}
+  B.shots[c]=hit?'hit':(col.length?'psi':'miss');
+  return{hit,sunk,col,ship:w?B.ships[w.s]:null};
+}
+function area(c){const r=Math.floor(c/N),k=c%N,a=[];
+  for(let dr=-1;dr<=1;dr++)for(let dk=-1;dk<=1;dk++){const rr=r+dr,kk=k+dk;if(rr>=0&&rr<N&&kk>=0&&kk<N)a.push(rr*N+kk)}return a}
+function sonar(B,c){
+  const ar=area(c);let col=[];
+  B.ships.forEach((s,i)=>{if(s.real===null&&s.opts.some(o=>o.some(x=>ar.includes(x))))col=col.concat(collapse(B,i,rnd(2)))});
+  let n=0;ar.forEach(x=>{const w=B.own[x];if(w){const s=B.ships[w.s];if(s.real===w.o&&!s.hits.has(x))n++}});
+  B.sonar[c]=n;return{n,col};
+}
+const fsOf=B=>B.ships.map(s=>[s.sunk?2:s.real===null?0:1,s.hits.size]);
+
+/* ---------- game state ---------- */
+let P,E,vs,phase,turn,mode,sonarLeft,log,fresh,tick,endNote='';
+let nick='';try{nick=cleanName(localStorage.getItem('qs-nick'))}catch(e){}
+let aiTimer=null,searching=false,searchTimer=null,oppName='Enemy';
+const NAMES=['SaltyKraken','NovaTide','Bluefin_22','Wavebreaker','QubitQueen','DeepSix','Marlin77','StormPetrel','ByteSailor','Riptide','CoralCrush','AnchorDan','Seraphine','JackTar','Ghostwave','Kelpie_x','Tidecaller','Nautilus9','RustyHull','Mako'];
+
+function newGame(){clearTimeout(searchTimer);clearTimeout(aiTimer);searching=false;oppName='Enemy';P=makeFleet();E=makeFleet();vs='ai';phase='setup';turn='you';mode='fire';sonarLeft=2;log=[];fresh=new Set();endNote='';
+  tick=['Choose how to play. Reshuffle your fleet first if you like the look of a different layout.',''];render()}
+
+function myTurn(){
+  return phase==='play'&&turn==='you';
+}
+
+function cell(B,c,mine){
+  const cls=['cell'],w=B.own[c];let st='';
+  if(w){const s=B.ships[w.s],reveal=mine||phase==='over'||s.sunk;
+    if(reveal&&(s.real===null||s.real===w.o)){
+      const o=s.opts[w.o],i=o.indexOf(c);
+      cls.push(s.real===null?'maybe':'ship',o[1]-o[0]===1?'h':'v');if(i===0)cls.push('a');if(i===o.length-1)cls.push('z');
+      st=` style="--c:${COL[w.s]}"`;
+    }}
+  const sh=B.shots[c];if(sh){cls.push(sh);if(sh==='hit'&&B.ships[w.s].sunk)cls.push('sunk')}
+  if(fresh.has((mine?'p':'e')+c))cls.push('new');
+  const inner=B.sonar[c]!==undefined?`<b class="ping">${B.sonar[c]}</b>`:'';
+  return mine?`<div class="${cls.join(' ')}"${st}>${inner}</div>`
+    :`<button class="${cls.join(' ')}"${st} data-c="${c}" aria-label="${nm(c)}">${inner}</button>`;
+}
+function grid(B,mine){
+  let h='<div class="lab"></div>';for(let k=0;k<N;k++)h+=`<div class="lab">${L[k]}</div>`;
+  for(let r=0;r<N;r++){h+=`<div class="lab">${r+1}</div>`;for(let k=0;k<N;k++)h+=cell(B,r*N+k,mine)}
+  return h;
+}
+function fleet(B,enemy){
+  return B.ships.map((s,i)=>{
+    const st=s.sunk?['Sunk','sunk']:s.real===null?['2 spots','q']:['Located',''];
+    const link=ENT.includes(i)?` <em>⟷ ${B.ships[ENT[0]===i?ENT[1]:ENT[0]].n}</em>`:'';
+    const segs=Array.from({length:s.l},(_,k)=>`<i class="${k<s.hits.size?'x':''}"></i>`).join('');
+    return `<li class="${s.sunk?'dead':''}" style="--c:${enemy?'#5fa9c4':COL[i]}"><span class="nm">${s.n}${link}</span><span class="segs">${segs}</span><b class="pill ${st[1]}">${st[0]}</b></li>`}).join('');
+}
+
+function menuHTML(){
+  if(searching)return `<div class="wait"><div class="radar"></div><div class="stencil">SEARCHING…</div><div class="net">Looking for an opponent</div><button class="btn" data-act="cancel">Cancel</button></div>`;
+  return `<div class="stencil">READY, CAPTAIN?</div>
+  <div class="modes">
+    <div class="mode"><h3>SOLO</h3><p>Battle the computer. Good for learning the quantum rules.</p><button class="btn go" data-act="ai">VS COMPUTER</button></div>
+    <div class="mode"><h3>MATCH</h3><p>Get paired with an opponent and battle it out.</p><label class="field">Your captain name<input id="nick" maxlength="12" value="${nick}" placeholder="Captain"></label>
+      <button class="btn vi" data-act="quick">QUICK MATCH</button></div>
+  </div>`;
+}
+function renderMenu(){
+  const M=$('menu');M.hidden=phase!=='setup';$('eGrid').hidden=phase==='setup';
+  if(phase!=='setup'){M.dataset.k='';return}
+  const k=String(searching);if(M.dataset.k===k)return;M.dataset.k=k;M.innerHTML=menuHTML();
+}
+
+function render(){
+  const T=$('turn'),my=myTurn(),opp=oppName;
+  if(phase==='setup'){T.textContent='GET READY';T.className=''}
+  else if(phase==='over'){const won=E.ships.every(s=>s.sunk);T.textContent=endNote||(won?'VICTORY!':'DEFEATED');T.className=won||endNote?'win':'lose'}
+  else if(my){T.textContent=mode==='sonar'?'SONAR ARMED':'YOUR TURN';T.className=mode==='sonar'?'sonar':'you'}
+  else{T.textContent=vs==='qm'?`${opp.toUpperCase()}'S TURN`:'ENEMY TURN';T.className='ai'}
+  const shots=Object.values(E.shots).filter(v=>v!=='pend').length,hits=Object.values(E.shots).filter(v=>v==='hit').length;
+  $('stats').innerHTML=[[shots,'Shots'],[hits,'Hits'],[shots?Math.round(hits/shots*100)+'%':'–','Accuracy'],[E.ships.filter(s=>!s.sunk).length+'/4',vs==='qm'?'Their ships':'Enemy ships']].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  let c='';
+  if(phase==='setup')c=searching?'':`<button class="btn" id="shuffle">Reshuffle fleet</button>`;
+  else if(phase==='play')c=`<button class="tool" data-m="fire" aria-pressed="${mode==='fire'}">FIRE<small>hit one square</small></button><button class="tool sn" data-m="sonar" aria-pressed="${mode==='sonar'}" ${sonarLeft?'':'disabled'}>SONAR ×${sonarLeft}<small>scan a 3×3 area</small></button><button class="btn" id="new">${vs==='qm'?'Leave match':'Restart'}</button>`;
+  else c=`<button class="btn go" id="new">PLAY AGAIN</button>`;
+  $('ctl').innerHTML=c;
+  $('msg').textContent=tick[0];$('ticker').className='ticker'+(tick[1]?' tk-'+tick[1]:'');
+  renderMenu();
+  if(phase!=='setup')$('eGrid').innerHTML=grid(E,false);
+  $('pGrid').innerHTML=grid(P,true);
+  $('eGrid').classList.toggle('locked',!my);
+  $('eCon').className='con'+(my?(mode==='sonar'?' sonar':' active'):'');
+  $('eTitle').textContent=vs==='qm'&&phase!=='setup'?`${opp.toUpperCase()}'S WATERS`:'ENEMY WATERS';
+  $('eHint').textContent=phase==='setup'?'Choose a mode':phase==='over'?'All enemy ships revealed':my&&mode==='sonar'?'Pick the centre of your scan':my?'Click a square to fire':'Waiting for their move…';
+  $('eFleet').innerHTML=fleet(E,true);$('pFleet').innerHTML=fleet(P,false);
+  const LG=$('log');LG.innerHTML='';(log.length?log:['No shots yet.']).forEach(m=>{const li=document.createElement('li');li.textContent=m;LG.appendChild(li)});
+}
+function say(m,k){log.unshift(m);tick=[m,k||'']}
+function checkEnd(){
+  if(E.ships.every(s=>s.sunk)){phase='over';sfx('win');setTimeout(()=>toast('eToast','VICTORY!','#ffc93c'),500);return true}
+  if(P.ships.every(s=>s.sunk)){phase='over';sfx('lose');setTimeout(()=>toast('pToast','DEFEAT','#ff4d4d'),500);return true}
+  return false;
+}
+
+/* report what happened when a shot lands on MY fleet (from the opponent) */
+function incoming(c,r,who){
+  fresh=new Set(['p'+c]);
+  let m=`${who} fired at ${nm(c)}: `,k='';
+  if(r.sunk){m+=`your ${r.sunk.n} went down!`;k='hit';sfx('sunk');toast('pToast','SUNK!','#ff4d4d')}
+  else if(r.hit){m+=r.col.length?`hit! Bad luck, your ${r.ship.n} was really there.`:`hit on your ${r.ship.n}!`;k='hit';sfx('hit');toast('pToast','HIT!','#ff4d4d')}
+  else if(r.col.length){m+=`your ${r.ship.n} dodged to its other spot!`;k='q';sfx('q');toast('pToast','DODGED!','#4ef0b0')}
+  else{m+='missed.';sfx('miss')}
+  if(r.col.length>1)m+=' Your linked ship snapped into place too.';
+  say(m,k);
+}
+/* report the result of MY shot */
+function outgoing(c,code,sunkIdx,shipIdx,ncol){
+  let m=`${nm(c)}: `,k='';
+  const their=vs==='qm'?`${oppName}'s`:'their',Their=vs==='qm'?their:'Their';
+  if(sunkIdx>=0){m+=`You sank ${their} ${SPEC[sunkIdx].n}!`;k='hit';sfx('sunk');toast('eToast','SUNK!','#ffc93c')}
+  else if(code===1){m+=ncol&&shipIdx>=0?`Direct hit! ${Their} ${SPEC[shipIdx].n} was hiding right here.`:'Direct hit!';k='hit';sfx('hit');toast('eToast','HIT!','#ff4d4d')}
+  else if(code===2){m+=shipIdx>=0?`Dodged! ${Their} ${SPEC[shipIdx].n} could have been here, but it jumped to its other spot.`:'Dodged! A ship jumped to its other spot.';k='q';sfx('q');toast('eToast','DODGED!','#b08cff')}
+  else{m+='Splash. Nothing there.';sfx('miss');toast('eToast','SPLASH','#a8d4e6')}
+  if(ncol>1)m+=' Its linked ship snapped into place too.';
+  say(m,k);
+}
+
+function playerAct(c){
+  if(!myTurn())return;
+  if(mode==='sonar'&&!sonarLeft)mode='fire';
+  fresh=new Set(['e'+c]);
+  if(mode==='sonar'){
+    sonarLeft--;mode='fire';const r=sonar(E,c);sfx('ping');toast('eToast','PING '+r.n,'#b08cff');
+    say(`Sonar around ${nm(c)} found ${r.n} ship piece${r.n===1?'':'s'}.`+(r.col.length?` ${r.col.length} ship${r.col.length>1?'s':''} snapped into place.`:''),'q');
+  }else{
+    if(E.shots[c])return;const r=fire(E,c);const i=r.ship?E.ships.indexOf(r.ship):-1;
+    outgoing(c,r.hit?1:r.col.length?2:0,r.sunk?i:-1,i,r.col.length);
+  }
+  if(checkEnd())return render();
+  turn='ai';render();aiTimer=setTimeout(aiTurn,vs==='qm'?1100+rnd(2400):1000);
+}
+function aiPick(){
+  const open=x=>x>=0&&x<N*N&&!P.shots[x];
+  const live=Object.keys(P.shots).map(Number).filter(x=>P.shots[x]==='hit'&&!P.ships[P.own[x].s].sunk);
+  let cand=[];
+  for(const c of live){
+    const row=Math.floor(c/N);
+    for(const [d,ok] of [[1,x=>Math.floor(x/N)===row],[N,()=>true]]){
+      const has=x=>live.includes(x)&&ok(x);
+      if(has(c+d)||has(c-d)){let a=c,b=c;while(has(a-d))a-=d;while(has(b+d))b+=d;[a-d,b+d].forEach(x=>{if(open(x)&&ok(x))cand.push(x)})}
+    }
+  }
+  if(!cand.length)live.forEach(c=>{const k=c%N;[k>0?c-1:-1,k<N-1?c+1:-1,c-N,c+N].forEach(x=>{if(open(x))cand.push(x)})});
+  if(!cand.length){for(let x=0;x<N*N;x++)if(open(x)&&(Math.floor(x/N)+x%N)%2===0)cand.push(x);
+    if(!cand.length)for(let x=0;x<N*N;x++)if(open(x))cand.push(x)}
+  return cand[rnd(cand.length)];
+}
+function aiTurn(){
+  if(phase!=='play')return;
+  let c=aiPick();
+  if(vs==='qm'&&Math.random()<.15){const o=[];for(let x=0;x<N*N;x++)if(!P.shots[x])o.push(x);c=o[rnd(o.length)]}
+  const r=fire(P,c);incoming(c,r,vs==='qm'?oppName:'Enemy');
+  turn='you';checkEnd();render();
+}
+
+/* ---------- events ---------- */
+const eg=$('eGrid');
+eg.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)playerAct(+b.dataset.c)});
+eg.addEventListener('mouseover',e=>{
+  eg.querySelectorAll('.aim').forEach(x=>x.classList.remove('aim'));
+  const b=e.target.closest('[data-c]');if(!b||mode!=='sonar'||!myTurn())return;
+  area(+b.dataset.c).forEach(x=>eg.querySelector(`[data-c="${x}"]`).classList.add('aim'));
+});
+eg.addEventListener('mouseleave',()=>eg.querySelectorAll('.aim').forEach(x=>x.classList.remove('aim')));
+$('ctl').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='shuffle'){P=makeFleet();sfx('q');render()}
+  else if(t.id==='new')newGame();
+  else if(t.dataset.m&&!t.disabled){mode=t.dataset.m;if(mode==='sonar')sfx('ping');render()}
+});
+$('menu').addEventListener('input',e=>{if(e.target.id==='nick'){nick=cleanName(e.target.value);try{localStorage.setItem('qs-nick',nick)}catch(x){}}});
+$('menu').addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act;
+  if(a==='ai'){vs='ai';oppName='Enemy';phase='play';E=makeFleet();sfx('win');say('Battle stations! Fire at the enemy waters.','');render()}
+  else if(a==='cancel'){clearTimeout(searchTimer);searching=false;tick=['Cancelled. Choose how to play.',''];render()}
+  else if(a==='quick'){searching=true;tick=['Searching for an opponent…',''];render();
+    searchTimer=setTimeout(()=>{searching=false;vs='qm';phase='play';E=makeFleet();oppName=NAMES[rnd(NAMES.length)];
+      const first=Math.random()<.5;turn=first?'you':'ai';sfx('win');say(`Matched with ${oppName}! ${first?'You fire first.':oppName+' fires first.'}`,'');render();
+      if(!first)aiTimer=setTimeout(aiTurn,1500+rnd(1500))},2500+rnd(4500))}
+});
+$('mute').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=muted?'Sound off':'Sound on';e.currentTarget.setAttribute('aria-pressed',muted)});
+
+/* ---------- quantum demos ---------- */
+const D1=[[0,1],[6,7]],D2=[[0,1,2],[5,6,7]];
+const dm={s:null,t:[0,0],c:null,f:null};
+function strip(id,opts,col,state,flash){
+  $(id).innerHTML=Array.from({length:8},(_,i)=>{
+    const k=opts[0].includes(i)?0:opts[1].includes(i)?1:-1;let cls='cell',st='';
+    if(k>=0&&(state===null||state===k)){const o=opts[k],j=o.indexOf(i);cls+=' '+(state===null?'maybe':'ship')+' h'+(j===0?' a':'')+(j===o.length-1?' z':'')+(flash?' flash':'');st=` style="--c:${col}"`}
+    return `<span class="${cls}"${st}></span>`}).join('');
+}
+function demos(fl){
+  strip('d1',D1,'#ff9f43',dm.s,fl==='s');
+  $('d1state').textContent=dm.s===null?'2 possible spots':'Collapsed';
+  $('tL').textContent=dm.t[0];$('tR').textContent=dm.t[1];
+  strip('d2c',D2,'#ff8fab',dm.c,fl==='e');strip('d2f',D2,'#4ef0b0',dm.f,fl==='e');
+  $('d2a').textContent=dm.c===null?'2 possible spots':dm.c?'Right side':'Left side';
+  $('d2b').textContent=dm.f===null?'2 possible spots':dm.f?'Right side':'Left side';
+}
+document.querySelector('.qx').addEventListener('click',e=>{
+  const t=e.target.closest('[data-q]');if(!t)return;const q=t.dataset.q;
+  if(q==='m1'){if(dm.s!==null){$('d1out').textContent='Already measured. Once a ship collapses it stays put. Press Reset to try again.';return}
+    dm.s=rnd(2);dm.t[dm.s]++;sfx('q');$('d1out').textContent=`Collapsed! This time the Scout was on the ${dm.s?'right':'left'}. Reset and measure again: it's 50/50 every time.`;demos('s')}
+  else if(q==='r1'){dm.s=null;$('d1out').textContent='Back in superposition: in both spots at once.';demos()}
+  else if(q==='mc'||q==='mf'){if(dm.c!==null){$('d2out').textContent='Both are already settled. Press Reset to link them again.';return}
+    const r=rnd(2),first=q==='mc'?'Cruiser':'Frigate',other=q==='mc'?'Frigate':'Cruiser';
+    if(q==='mc'){dm.c=r;dm.f=1-r}else{dm.f=r;dm.c=1-r}sfx('q');
+    $('d2out').textContent=`You measured only the ${first}, but the ${other} settled at the same instant, on the opposite side. That's entanglement.`;demos('e')}
+  else if(q==='r2'){dm.c=dm.f=null;$('d2out').textContent='Linked again. Measure just one ship and watch the other.';demos()}
+});
+demos();
+newGame();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
