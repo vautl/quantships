@@ -7,16 +7,16 @@
 <meta name="description" content="Battleship, but every ship is in two places at once. Your shot decides which one is real. Free to play in your browser, no download, no sign-up.">
 <meta name="theme-color" content="#05263a">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://vautl.github.io/quantships/">
-<link rel="canonical" href="https://vautl.github.io/quantships/">
+<meta property="og:url" content="https://quantships.fun/">
+<link rel="canonical" href="https://quantships.fun/">
 <meta property="og:title" content="QuantShips: quantum Battleship">
 <meta property="og:description" content="Every ship hides in two places. Your shot decides which one is real. Free in your browser.">
-<meta property="og:image" content="https://vautl.github.io/quantships/og.png">
+<meta property="og:image" content="https://quantships.fun/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QuantShips: quantum Battleship">
 <meta name="twitter:description" content="Every ship hides in two places. Your shot decides which one is real. Free in your browser.">
-<meta name="twitter:image" content="https://vautl.github.io/quantships/og.png">
+<meta name="twitter:image" content="https://quantships.fun/og.png">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -64,7 +64,7 @@ button,input{font:inherit;color:inherit}
 .logo h1{font-size:clamp(34px,6vw,54px);text-shadow:0 4px 0 rgba(0,0,0,.3)}
 .logo h1 span{color:var(--gold)}
 .logo p{margin:2px 0 0;color:var(--mute);font-size:clamp(14px,1.8vw,17px)}
-.topb{display:flex;gap:8px}
+.topb{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;display:inline-flex;align-items:center;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.15);cursor:pointer;font-weight:800;padding:0 14px;text-decoration:none;color:var(--ink)}
 .chip.q{border-color:var(--violet);color:#e1d6ff}
 </style>
@@ -78,7 +78,7 @@ button,input{font:inherit;color:inherit}
     </svg>
     <div><h1>QUANT<span>SHIPS</span></h1><p>Every ship hides in two places. Your shot decides which one is real.</p></div>
   </div>
-  <div class="topb"><a class="chip q" href="#quantum">What's quantum?</a><button class="chip" id="mute" aria-pressed="false">Sound on</button></div>
+  <div class="topb"><a class="chip q" href="#quantum">What's quantum?</a><a class="chip" href="https://x.com/QuantShipsGame" target="_blank" rel="noopener" aria-label="Follow QuantShips on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-right:8px;flex:none"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow</a><button class="chip" id="mute" aria-pressed="false">Sound on</button></div>
 </div>
 
 <style>
@@ -294,7 +294,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding-bottom:40px}
   </div>
   <details><summary>Battle log</summary><ul class="log" id="log"></ul></details>
 </section>
-<footer class="band">Sink all four enemy ships before they sink yours.<br><span style="opacity:.8">Free to play · No ads · No tracking · Works offline once loaded</span></footer>
+<footer class="band">Sink all four enemy ships before they sink yours.<br><a href="https://x.com/QuantShipsGame" target="_blank" rel="noopener" style="color:#f4fbff;display:inline-flex;align-items:center;min-height:44px;font-weight:800"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-right:8px;flex:none"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @QuantShipsGame on X</a><br><span style="opacity:.8">Free to play · No ads · No tracking · Works offline once loaded</span></footer>
 
 <script>
 {
